@@ -342,3 +342,14 @@ window.addEventListener("load", function () {
       .forEach(function (f) { new Image().src = f; });
   }, 800);
 });
+
+// ===== LETTER PAGE ARROW =====
+document.getElementById("pageArrow").addEventListener("click", function (e) {
+  e.stopPropagation();
+  sheet.classList.toggle("p2");
+});
+
+// closing the letter always returns to page 1
+new MutationObserver(function () {
+  if (!stage.classList.contains("read")) sheet.classList.remove("p2");
+}).observe(stage, { attributes: true, attributeFilter: ["class"] });

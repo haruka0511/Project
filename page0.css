@@ -290,13 +290,19 @@ body {
 
 .sheet-text {
   position: absolute;
-  left: 5%; right: 5%;
-  top: 2.2%; bottom: 6%;
+  inset: 0;
   z-index: 5;
-  overflow-y: auto;
-  font-size: 4.6cqw;
-  line-height: 7.3cqw;        /* = the spacing of your lines */
-  color: var(--ink);
+  pointer-events: none;
+  color: #3b2f25;
+  font: 4.6cqw/1 "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+.sheet-text p {
+  position: absolute;
+  left: calc(10% + var(--x, 0) * 1%);
+  margin: 0;
+  white-space: nowrap;
+  top: calc(var(--y) * 1%);
+  transform: translateY(-100%);   /* bottom of the text sits on the line */
 }
 
 .envelope-zone { transition: opacity .3s ease; }
@@ -578,4 +584,57 @@ body.letter-open .nextbtn { opacity: 0; pointer-events: none; }
 body.letter-open .nextbtn {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* both text pages share the same style as the first one */
+#sheetText2 {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: #3b2f25;
+  font: 4.2cqw/1 "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+#sheetText2 p {
+  position: absolute;
+  left: calc(10% + var(--x, 0) * 1%);
+  margin: 0;
+  white-space: nowrap;
+  top: calc(var(--y) * 1%);
+  transform: translateY(-100%);
+}
+
+/* show one page at a time */
+#sheetText, #sheetText2 { transition: opacity 0.35s ease; }
+.sheet.p2 #sheetText { opacity: 0; }
+.sheet:not(.p2) #sheetText2 { opacity: 0; }
+
+/* the arrow */
+.page-arrow {
+  position: absolute;
+  right: 5%;
+  bottom: 3%;
+  width: 40px;
+  height: 40px;
+  z-index: 8;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(30, 28, 30, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.page-arrow svg { transition: transform 0.3s ease; }
+.sheet.p2 .page-arrow svg { transform: rotate(180deg); }   /* points back on page 2 */
+
+.sheet.p2 #sheetText2 {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  z-index: 9 !important;
+}
+.sheet.p2 #sheetText2 p {
+  color: #3b2f25 !important;
 }
