@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page 4</title>
+  <link rel="stylesheet" href="page4.css">
+  <link rel="prefetch" href="page3.html">
+  <link rel="prefetch" href="page3.css">
+  <link rel="prefetch" href="page3.js">
+  <link rel="prefetch" href="sky.jpg">
+  <link rel="prefetch" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" as="script">
+</head>
+<body>
+  <div class="canvas">
+    <link rel="prefetch" href="page5.html">
+    <link rel="prefetch" href="page5.css">
+    <link rel="prefetch" href="page5.js">
+    <img class="layer bg" src="page4_bg.jpg" alt="">
+    <img class="layer heart" src="heart.png" alt="">
+    <div class="dim" id="dim"></div>
+    <img class="layer framepic pic1" src="frame_pic.png" alt="">
+    <img class="layer framepic pic2" src="frame_pic2.png" alt="">
+    <img class="layer framepic pic3" src="frame_pic3.png" alt="">
+    <img class="layer framepic pic4" src="frame_pic4.png" alt="">
+    <img class="layer deco pic5" src="frame_pic5.png" alt="">
+    <img class="layer deco pic6" src="frame_pic6.png" alt="">
+    <img class="layer deco pic7" src="frame_pic7.png" alt="">
+    <img class="layer framepic pic8" src="frame_pic8.png" alt="">
+    <img class="layer deco pic9" src="frame_pic9.png" alt="">
+    <img class="layer framepic pic10" src="frame_pic10.png" alt="">
+    <img class="layer deco pic11" src="frame_pic11.png" alt="">
+
+    <!-- door: only the ENTER text is inside the link -->
+    <a class="layer portal" href="page3.html" aria-label="Enter">
+      <span class="portal-text">ENTER</span>
+    </a>
+    <a class="layer lastbtn" href="page5.html">Last page is waiting for you <3</a>
+
+    <!-- record player -->
+    <div class="layer player" id="player">
+      <div class="record">
+        <div class="label">
+          <svg viewBox="0 0 24 24"><path d="M12 20 C4 14 3 8 7.5 6.5 C10 5.8 12 7.5 12 8.8 C12 7.5 14 5.8 16.5 6.5 C21 8 20 14 12 20Z" fill="#ED9CF4"/></svg>
+        </div>
+      </div>
+      <div class="arm"><i class="bar"></i></div>
+    </div>
+    <audio id="music" src="music.mp3" preload="auto"></audio>
+
+    <!-- camera -->
+    <div class="layer camera" id="camera">
+      <div class="cam-photos">
+        <div class="cam-photo" style="--r:0deg;"><img src="cam1.png" alt=""></div>
+        <div class="cam-photo" style="--r:0deg;"><img src="cam2.png" alt=""></div>
+        <div class="cam-photo" style="--r:0deg;"><img src="cam3.png" alt=""></div>
+        <div class="cam-photo" style="--r:0deg;"><img src="cam4.png" alt=""></div>
+      </div>
+      <img class="cam-body" src="camera.png" alt="">
+      <button id="camBtn" type="button" aria-label="Take photo"></button>
+    </div>
+
+    <!-- mute button -->
+    <div class="layer controls">
+      <button id="muteBtn" type="button" aria-label="Mute or unmute">
+        <svg class="i-sound" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff"/>
+          <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
+        </svg>
+        <svg class="i-muted" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff"/>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+    </div>
+    <a class="layer backarrow" href="page2.html" data-dir="right" aria-label="Back">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 5l-7 7 7 7"/>
+  </svg>
+</a>
+
+    <!-- music bar -->
+    <div class="layer musicbar" id="musicbar">
+      <div class="mb-main">
+        <img id="mbCover" class="mb-cover" src="album1.png" alt="">
+        <span id="mbTitle" class="mb-title" style="flex:1; min-width:0; margin-left:12px; color:#fff; font:600 14px sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Song name</span>
+        <button id="mbToggle" type="button" aria-label="Song list"
+  style="display:flex; align-items:center; justify-content:center; flex:0 0 56px; width:56px; height:100%; background:none; border:none; border-left:1px solid rgba(255,255,255,0.7); cursor:pointer; padding:0;">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+    <path d="M6 9l6 6 6-6"/>
+  </svg>
+</button>
+      </div>
+      <ul class="mb-list" id="mbList"></ul>
+    </div>
+
+    <!-- envelope -->
+    <div class="layer deco envbox">
+      <img class="env-img" src="envelope.png" alt="">
+      <div class="env-letter"></div>
+      <img class="env-img env-front" src="envelope.png" alt="">
+      <img class="env-extra" src="frame_pic12.png" alt="">
+    </div>
+  </div><!-- end of .canvas -->
+
+  <div id="letterView">
+    <div class="lv-stage">
+      <img class="lv-bg" src="letter_bg.png" alt="">
+      <i class="lamp-glow" style="left:18.3%; top:7.6%;"></i>
+      <i class="lamp-glow" style="left:53.4%; top:11.8%;"></i>
+      <i class="lamp-glow" style="left:87.1%; top:10.3%;"></i>
+      <i class="lamp-glow" style="left:7.7%;  top:19.2%;"></i>
+      <i class="lamp-glow" style="left:34.4%; top:19.2%;"></i>
+      <i class="lamp-glow" style="left:65.2%; top:23.6%;"></i>
+      <i class="lamp-glow" style="left:87.7%; top:25.2%;"></i>
+      <div class="shoot">
+        <i style="--x:12%; --y:3%;  --d:9s;  --delay:1s;"></i>
+        <i style="--x:48%; --y:7%;  --d:13s; --delay:5s;"></i>
+        <i style="--x:2%;  --y:20%; --d:11s; --delay:8s;"></i>
+      </div>
+      <div class="lv-text">
+        <p>Dear You,</p>
+        <p>Write your letter here.</p>
+        <p>Each line sits between the lines of your design.</p>
+        <p>With love ♥</p>
+      </div>
+    </div>
+    <button id="letterClose" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <path d="M6 6 L18 18 M18 6 L6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <script src="page4.js"></script>
+</body>
+</html>

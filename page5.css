@@ -1,0 +1,250 @@
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, calc(100dvh * 720 / 1335));
+  aspect-ratio: 720 / 1335;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #2b2b33, #0a0a0e);
+}
+.layer { position: absolute; display: block; }
+
+/* ---------- the book: one page wide, hinged on its left edge ---------- */
+.book {
+  left: 50%;
+  top: 50%;
+  width: 80%;
+  aspect-ratio: 2436 / 3948;                      /* shape of one page */
+  perspective: 1800px;
+  transform: translate(-50%, -50%);
+  transition: transform 1.1s cubic-bezier(.5, .1, .3, 1);
+}
+
+.book.open {
+  transform: translate(-50%, -50%) rotate(90deg) scale(0.8, 0.73)  translateX(50%);   /* no scale, it only slides */
+}
+
+/* ---------- pages (put your designs here) ---------- */
+
+.page {
+  background: url("page_right.png") center / 100% 100% no-repeat, #000;
+}
+
+.back {
+  background:
+    url("page_left.png") center / 100% 100% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 7%, rgba(90, 70, 50, 0.2) 7% 7.3%),
+    #f6efe0;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 10px 10px 0;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.page::before {                              /* shadow near the spine */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0,0,0,0.3), transparent 12%);
+}
+
+/* ---------- cover ---------- */
+.cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;             /* swings from the spine */
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(.5, .1, .3, 1);
+  cursor: pointer;
+}
+.book.open .cover { transform: rotateY(-180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.front {
+  border-radius: 0 10px 10px 0;
+  background:
+    url("cover_design.png") center / 100% 100% no-repeat,
+    linear-gradient(135deg, #2c2c33, #111115);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+/* back of the cover = left page */
+.back {
+  transform: rotateY(180deg);
+  background:
+    url("page_left.png") center / 100% 100% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 7%, rgba(90, 70, 50, 0.2) 7% 7.3%),
+    #fff;
+  border-radius: 10px 0 0 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(270deg, rgba(0,0,0,0.3), transparent 12%);
+}
+
+/* outer ring: only visible while the book is closed */
+.spiral {
+  position: absolute;
+  left: -9%;
+  width: 20%;
+  top: 2.5%;
+  bottom: 2.5%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity 0.4s ease;
+}
+.book.open .spiral { opacity: 0; }
+.spiral img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- snap tab ---------- */
+.clasp {
+  position: absolute;
+  right: -5.5%;
+  top: 44%;
+  width: 13%;
+  height: 7.5%;
+  padding: 0;
+  cursor: pointer;
+  border: 2px solid #fff;
+  border-radius: 8px 16px 16px 8px;
+  background: linear-gradient(180deg, #3b3b44, #17171c);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+.clasp::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 46%; height: 52%;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #d6ff8a, #7cc42a);
+}
+.clasp::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 20%; height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: #fff;
+}
+
+#back {
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  width: 46px;
+  height: 46px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(30, 30, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* one inner coil strip, centred on the spine, shown only when open */
+.spine-coil {
+  position: absolute;
+  left: 0;
+  width: 20%;                       /* change this: the coil gets bigger without stretching */
+  top: 2.5%;
+  bottom: 2.5%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.book.open .spine-coil {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.6s;   /* appears after the cover has swung over */
+}
+.spine-coil img {
+  display: block;
+  width: 100%;
+  height: auto;                    /* keeps the picture's own shape */
+}
+
+.bg { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+
+#veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 30;                 /* below the back button (40), so you can still leave */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#veil.done { opacity: 0; }
+#loadtext {
+  color: #fff;
+  font: 600 16px sans-serif;
+  letter-spacing: 2px;
+}
+
+.back { background: #fff !important; }
+
+.page-text {
+  position: absolute;
+  left: 12%;
+  right: 7%;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  color: #0e0d0d;
+  font: 15px/1 "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+.page-text p {
+  position: absolute;
+  left: calc(var(--x, 0) * 1%);
+  right: auto;
+  white-space: nowrap;
+  margin: 0;
+  top: calc(var(--y) * 1%);
+  transform: translateY(-100%);
+  padding-bottom: 3px;
+}
+
+.page-text {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.book.open .page-text {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.7s;   /* appears after the cover has swung over */
+}

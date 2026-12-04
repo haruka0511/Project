@@ -1,0 +1,738 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* fixed shape: 720 x 1335, scaled to fit any screen */
+  width: min(100vw, calc(100dvh * 720 / 1335));
+  aspect-ratio: 720 / 1335;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+.layer { position: absolute; display: block; }
+
+.bg {
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 0;
+}
+
+/* left/top = position, width = size (all in % of the screen) */
+.sticker1 { left: 5%;  top: 5%;  width: 30%; z-index: 1; }
+.sticker2 { left: 55%; top: 20%; width: 35%; z-index: 1; }
+.sticker3 { left: 20%; top: 60%; width: 40%; z-index: 1; }
+
+/* used by the position helper (?edit) */
+.edit-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  height: 110px;
+  z-index: 999;
+  font-size: 12px;
+}
+
+.heart {
+  left: 50%;
+  top: 50%;
+  width: 106%;
+  transform: translate(-50%, -50%);   /* centres it exactly */
+  z-index: 1;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+  z-index: 5;
+}
+.dim.on { opacity: 1; pointer-events: auto; }
+
+.framepic {
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.45s ease;
+}
+
+.pic1 { left: 15.52%; top: 36.15%; width: 11.8%; transform: translate(-50%, -50%); }
+.pic2 { left: 13.5%; top: 50.5%; width: 11.8%; transform: translate(-50%, -50%) rotate(-5deg); }
+.pic3 { left: 17%; top: 44.5%; width: 7%; transform: translate(-50%, -50%) rotate(4deg); }
+.pic4 { left: 44%; top: 65%; width: 17.5%; transform: translate(-50%, -50%) rotate(10deg); }
+.pic5 { left: 55.5%; top: 66.8%; width: 13%; transform: translate(-50%, -50%) rotate(-2deg); }
+.pic6 { left: 52%; top: 69.7%; width: 13%; transform: translate(-50%, -50%) rotate(7deg); }
+.pic7 { left: 50%; top: 72.5%; width: 12%; transform: translate(-50%, -50%) rotate(-4deg); }
+.pic8 { left: 67%; top: 64%; width: 14%; transform: translate(-50%, -50%) rotate(-8deg); }
+.pic9 { left: 48.5%; top: 50%; width: 33%; transform: translate(-50%, -50%) rotate(0deg); }
+.pic10 { left: 28%; top: 57.5%; width: 13%; transform: translate(-50%, -50%) rotate(3deg); }
+.pic11 { left: 28%; top: 44%; width: 13%; transform: translate(-50%, -50%) rotate(-20deg); }
+
+.framepic.zoomed { z-index: 6; }
+
+.portal {
+  left: 56%;
+  top: 50%;
+  width: 9%;
+  height: 9.5%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: 999px 999px 10px 10px;       /* arched door shape */
+  background: linear-gradient(180deg, #e9d7ff 0%, #c49bff 55%, #ff9ccf 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px 2px rgba(196, 155, 255, 0.8);
+  animation: portalGlow 2s ease-in-out infinite;
+}
+
+.portal-text {
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+  font: 700 10px/1 sans-serif;
+  color: #4b2a7a;
+  transform: translate(0px, 3px);   /* change these two numbers */
+}
+
+@keyframes portalGlow {
+  50% { box-shadow: 0 0 18px 6px rgba(255, 156, 207, 0.9); }
+}
+
+body { transition: opacity 0.4s ease; }
+body.leaving { opacity: 0; }
+
+.player {
+  left: 270%;
+  top: -145%;
+  width: 180%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 4;              /* above the door, so taps reach the player */
+  cursor: pointer;
+}
+
+.record {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 38%, rgba(255,255,255,0.07) 38.5% 39.2%, transparent 39.7% 58%, rgba(255,255,255,0.06) 58.5% 59.2%, transparent 59.7% 80%, rgba(255,255,255,0.07) 80.5% 81.2%, transparent 81.7%),
+    repeating-radial-gradient(circle, #0b0b0b 0 1px, #1b1b1b 1px 2px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.55), inset 0 0 0 3px #060606;
+  animation: spin 3.5s linear infinite;
+  animation-play-state: paused;
+}
+.player.playing .record { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* shine that stays still while the disc turns */
+.player::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 25deg, transparent 0 8%, rgba(255,255,255,0.20) 16%, transparent 26% 50%, rgba(255,255,255,0.15) 66%, transparent 76%);
+}
+
+.label {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1737c7, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.label svg { width: 62%; height: 62%; }
+.label::after {              /* centre hole */
+  content: "";
+  position: absolute;
+  width: 9%;
+  height: 9%;
+  border-radius: 50%;
+  background: #ED9CF4;
+  box-shadow: 0 0 0 1px #ED9CF4;
+}
+
+/* tonearm: swings onto the record while music plays */
+.arm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 92% 8%;
+  transform: rotate(-14deg);
+  transition: transform 0.7s ease;
+}
+.player.playing .arm { transform: rotate(24deg); }
+.arm::before {               /* pivot base */
+  content: "";
+  position: absolute;
+  left: 85%;
+  top: 1%;
+  width: 14%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e8e8e8, #7d8484);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+.bar {
+  position: absolute;
+  left: 90.5%;
+  top: 8%;
+  width: 3%;
+  height: 55%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #c9cfcf, #7d8484);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+.bar::after {                /* needle holder */
+  content: "";
+  position: absolute;
+  left: -90%;
+  bottom: -9%;
+  width: 280%;
+  height: 14%;
+  border-radius: 3px;
+  background: #4a4f4f;
+}
+
+.controls {
+  inset: 0;                 /* the box covers the page, buttons place themselves */
+  pointer-events: none;     /* empty space doesn't block taps */
+  z-index: 3;
+}
+.controls button {
+  position: absolute;
+  pointer-events: auto;     /* the buttons themselves stay tappable */
+  transform: translate(-50%, -50%);
+}
+#muteBtn { left: 93%; top: 4%; }
+
+.controls button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(39, 39, 44, 0.63);
+  border: 1px solid rgba(27, 25, 25, 0.753);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.controls button:active { transform: scale(0.9); background: rgba(60, 60, 68, 0.85); }
+.controls svg { width: 22px; height: 22px; }
+
+/* show the right icon for the current state */
+.i-muted { display: none; }
+.controls.is-muted .i-sound { display: none; }
+.controls.is-muted .i-muted { display: block; }
+
+.musicbar {
+  left: 74%;
+  top: 36.9%;
+  width: 46%;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.mb-main {
+  display: flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 0 0 10px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.932);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.mb-cover {
+  width: 20px;
+  height: 20px;
+   transform: translate(-5px, 0px);   /* change these two numbers */
+  border-radius: 6px;
+  object-fit: cover;
+  background: #d8d8d8;          /* shows if the picture is missing */
+  flex-shrink: 0;
+}
+.mb-title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 12px;
+  color: #fff;
+  font: 600 14px sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-list {
+  list-style: none;
+  margin-top: 0;
+  max-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(10, 10, 12, 0.92);
+  border: 0;                      /* no border while closed */
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.2s ease, margin-top 0.3s ease;
+}
+.musicbar.open .mb-list {
+  margin-top: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  opacity: 1;
+}
+.mb-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: #fff;
+  font: 500 14px sans-serif;
+  cursor: pointer;
+}
+.mb-list li img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  background: #d8d8d8;
+}
+.mb-list li.active { background: rgba(196, 155, 255, 0.3); }
+
+.musicbar { z-index: 100; }
+.mb-list, .mb-list li { pointer-events: auto; }
+.mb-list li { position: relative; }
+
+.dim { z-index: 20; }
+.framepic.zoomed { z-index: 21; }
+
+.musicbar, .controls { transition: opacity 0.3s ease; }
+body.viewing .player,
+body.viewing .musicbar,
+body.viewing .controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, button, a, .player, .portal {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button:focus, a:focus, .player:focus {
+  outline: none;
+}
+
+.deco {
+  z-index: 2;
+  pointer-events: none;   /* not tappable, taps pass through */
+}
+
+#muteBtn {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;                              /* rounded square, like the close button */
+  background: rgba(30, 30, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.envbox {
+  left: 32.5%;
+  top: 35.1%;
+  width: 21%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) rotate(4deg);
+}
+.env-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.env-letter {
+  position: absolute;
+  left: 23%;
+  top: 26%;
+  width: 60%;
+  height: 56%;
+  background:
+    repeating-linear-gradient(transparent 0 9px, rgba(120, 90, 70, 0.25) 9px 10px),
+    #fffdf7;
+  border-radius: 3px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  transform: rotate(-15.5deg);
+  /* cuts the bottom into a V so the letter looks tucked into the pocket */
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 50% 75%, 0 30%);
+}
+
+.env-front {
+   clip-path: polygon(0 100%, 50% 100%, 100% 100%, 100% 100%, 0 100%); 
+}
+
+/* make only the letter tappable */
+.env-letter { pointer-events: auto; cursor: pointer; }
+
+#letterView {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+#letterView.open { opacity: 1; pointer-events: auto; }
+
+.lv-stage {
+  position: relative;
+  /* set these two numbers to your picture's real width / height */
+  width: min(100vw, calc(100dvh * 1484 / 2420));
+  aspect-ratio: 1484 / 2420;
+  container-type: size;
+  transform: scale(0.3);
+  transition: transform 0.45s ease;
+}
+#letterView.open .lv-stage { transform: scale(1); }
+
+.lv-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lv-text {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 33%;              /* where the text starts */
+  bottom: 4%;
+  overflow-y: auto;
+  color: #fff;
+  font: 2.6cqh/4.13cqh Georgia, serif;
+}
+.lv-text p { margin: 0; }
+
+#letterClose {
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  width: 37px;
+  height: 37px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(30, 30, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+.lamp-glow {
+  position: absolute;
+  width: 26cqw;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 250, 235, 0.45) 14%,
+    rgba(255, 245, 220, 0.18) 34%,
+    rgba(255, 240, 210, 0) 70%);
+  animation: lampFlicker 3.2s ease-in-out infinite;
+}
+.lamp-glow:nth-of-type(2) { animation-delay: -0.6s; }
+.lamp-glow:nth-of-type(3) { animation-delay: -1.3s; }
+.lamp-glow:nth-of-type(4) { animation-delay: -1.9s; }
+.lamp-glow:nth-of-type(5) { animation-delay: -2.4s; }
+.lamp-glow:nth-of-type(6) { animation-delay: -0.9s; }
+.lamp-glow:nth-of-type(7) { animation-delay: -2.8s; }
+
+@keyframes lampFlicker {
+  0%, 100% { opacity: 1; }
+  45%      { opacity: 0.8; }
+  70%      { opacity: 0.95; }
+}
+
+.shoot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shoot i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 22cqw;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) rotate(30deg);
+  will-change: transform, opacity;
+  animation: shootStar var(--d) linear var(--delay) infinite;
+}
+@keyframes shootStar {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(30deg); }
+  1.5% { opacity: 1; }
+  10%  { opacity: 0; transform: translate3d(40cqw, 23cqw, 0) rotate(30deg); }
+  100% { opacity: 0; transform: translate3d(40cqw, 23cqw, 0) rotate(30deg); }
+}
+
+/* save battery: only animate while the letter is open */
+#letterView:not(.open) .shoot i { animation-play-state: paused; }
+
+/* respect phones set to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .shoot { display: none; }
+}
+
+.env-extra {
+  position: absolute;
+  left: 14%;
+  top: 63.5%;
+  width: 30%;
+  transform: rotate(-15deg);
+}
+
+.camera {
+  left: 84.5%;
+  top: 50%;
+  width: 24%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+}
+.camera .cam-body {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cam-photos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.cam-photo {
+  position: absolute;
+  left: 53%;
+  top: 32%;
+  width: 52%;
+  padding: 4% 4% 14%;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translate(-50%, 0) rotate(var(--r));
+  transition: transform 1.3s cubic-bezier(.3, .7, .3, 1), opacity 0.4s ease;
+}
+.cam-photo img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+.cam-photo.out {
+  opacity: 1;
+  transform: translate(-50%, -62%) rotate(var(--r));
+}
+.cam-photo.gone {
+  opacity: 0;
+  transform: translate(-50%, -95%) rotate(var(--r));
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+#camBtn {
+  position: absolute;
+  left: 30.3%;
+  top: 49.5%;
+  width: 7%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  border: none;
+  border-radius: 50%;
+  background: rgba(15, 12, 12, 0.808);   /* red test colour: delete this line when it sits on your button */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.layer.player {
+  left: 73.5% !important;
+  top: 32.7% !important;
+  width: 14% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 50 !important;
+  outline: 3px solid rgba(255, 0, 0, 0);   /* test only: delete once you see it */
+}
+
+#mbToggle {
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-left: auto;          /* pushes it to the right end of the bar */
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+#mbToggle svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.musicbar.open #mbToggle svg { transform: rotate(180deg); }
+.mb-title { min-width: 0; }
+
+#mbToggle { position: relative; }
+#mbToggle::before {
+  content: "";
+  position: absolute;
+  left: 23px;          /* moves ONLY the line: more negative = further left */
+  top: 0.5px;            /* line starts higher or lower */
+  height: 22px;         /* line length */
+  width: 1px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+#mbToggle {
+  border: none !important;
+  border-left: none !important;
+}
+
+#mbToggle svg {
+  transform: translate(10px, 0px);   /* change these two numbers */
+}
+
+.musicbar.open #mbToggle svg {
+  transform: translate(10px, 0px) rotate(180deg);   /* use the same two numbers as above */
+}
+
+.cam-photo.back {
+  opacity: 0;
+  transform: translate(-50%, 0) rotate(var(--r));
+  transition: transform 0.7s ease, opacity 0.5s ease 0.2s;
+}
+
+/* photos that are out of the camera can be tapped */
+.cam-photo.out { pointer-events: auto; cursor: pointer; }
+
+/* zoomed photo */
+#camZoom {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+#camZoom.open { opacity: 1; pointer-events: auto; }
+
+#camZoom .zp {
+  width: min(80vw, 60vh);
+  padding: 4% 4% 14%;
+  background: #fffdf7;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  transform: scale(0.4) rotate(var(--r, 0deg));
+  transition: transform 0.45s ease;
+}
+#camZoom.open .zp { transform: scale(1) rotate(0deg); }
+#camZoom .zp img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.player { transition: opacity 0.3s ease; }
+
+.lastbtn {
+  left: 50%;
+  top: 95%;
+  width: 95%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  padding: 11px 14px;
+  text-align: center;
+  text-decoration: none;
+  font: 700 14px/1.2 sans-serif;
+  letter-spacing: 1px;
+  color: #ddd7e6;
+  border-radius: 999px;
+  background: rgba(30, 30, 34, 0.75);
+  border: 1px solid rgba(224, 213, 213, 0.719);
+}
+.lastbtn:active { transform: translate(-50%, -50%) scale(0.96); }
+body.viewing .lastbtn { opacity: 0; pointer-events: none; }
+
+.backarrow {
+  left: 6%;
+  top: 4%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: 50%;
+  background: rgba(39, 39, 44, 0.63);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.backarrow:active { background: rgba(60, 60, 68, 0.85); }
+body.viewing .backarrow { opacity: 0; pointer-events: none; }

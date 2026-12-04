@@ -1,0 +1,472 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #111;
+  overflow: hidden;
+}
+
+/* Canvas now fills the entire screen */
+.canvas {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;   /* better on phone browsers */
+  overflow: hidden;
+}
+
+.layer { position: absolute; display: block; }
+
+.bg {
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 0;
+}
+
+.frame1  { left: 46.4%; top: 1%;    width: 53%; z-index: 1; }
+.frame2  { left: 1%;  top: 64.5%;   width: 53%; z-index: 1; }
+
+.text    { left: 1%;  top: 40%;   width: 97%; z-index: 2; }
+
+.sticker { left: 0;   top: 0;     width: 37%; z-index: 3; }
+
+.star1   { left: 15%; top: 41%; width: 10%;  z-index: 3; }
+.star2   { left: 92%; top: 55.5%;   width: 9%;  z-index: 3; }
+
+.frame-img {
+  display: block;
+  width: 100%;
+}
+
+/* The photo window inside each frame (percent of the frame size) */
+.photo-slot {
+  position: absolute;
+  left: 6.3%;
+  top: 5.4%;
+  width: 88%;
+  height: 77%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8e8e8;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.photo {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        /* no stretching, no gaps */
+  object-position: 50% 50%;
+  pointer-events: none;
+}
+
+.photo.has-image { display: block; }
+
+.photo-slot { touch-action: none; }
+
+.hint {
+  font-size: 2.5rem;
+  color: #aaa;
+}
+
+.photo.has-image ~ .hint { display: none; }
+
+.player-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 100;
+}
+
+.player-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.player {
+  --x: 0px;    /* left / right */
+  --y: -29px;    /* up / down */
+  position: relative;
+  width: min(127vw, calc(110vh * 450 / 790));
+  aspect-ratio: 540 / 790;
+  transform: translate(var(--x), var(--y)) scale(0.92);
+  transition: transform 0.3s;
+}
+
+.player-overlay.open .player {
+  transform: translate(var(--x), var(--y)) scale(1);
+}
+
+.player-body {
+  width: 100%;
+  height: 103%;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(10,10,40,0.6) 100%),
+    url("player_bg.png") center / 100% 100% no-repeat;
+  -webkit-mask: url("player_bg.png") center / 100% 100% no-repeat;
+  mask: url("player_bg.png") center / 100% 100% no-repeat;
+}
+
+/* the dark screen area of the player */
+.player-photo {
+  position: absolute;
+  left: 16%;
+  top: 8%;
+  width: 68%;
+  height: 35.5%;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.change-btn {
+  margin-top: 14px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* makes cqw units = 1% of the player's width, so controls scale with it */
+.player { container-type: inline-size; }
+
+.ctrl {
+  position: absolute;
+  transform: translate(-50%, -50%);   /* left/top = the centre of the control */
+}
+
+button.ctrl {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+button.ctrl svg { fill: currentColor; }
+
+/* ---- previous / next ---- */
+.ctrl-prev, .ctrl-next { width: 4cqw; height: 4cqw; }
+.ctrl-prev svg, .ctrl-next svg { width: 100%; height: 100%; }
+
+.ctrl-prev { left: 22%; top: 69%; }
+.ctrl-next { left: 46%; top: 69%; }
+
+/* ---- play / pause ---- */
+.ctrl-play {
+  left: 34.5%;
+  top: 69%;
+  width: 8cqw;
+  height: 8cqw;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+}
+.ctrl-play svg { width: 55%; height: 55%; }
+.ctrl-play .icon-pause { display: none; }
+.ctrl-play.playing .icon-play { display: none; }
+.ctrl-play.playing .icon-pause { display: block; }
+
+/* ---- timeline ---- */
+.timeline {
+  left: 34%;
+  top: 75%;
+  width: 30%;
+  display: flex;
+  align-items: center;
+  gap: 2.5cqw;
+  color: #ddd;
+  font-size: 3.4cqw;
+}
+
+#seek, #seek2 {
+  --p: 0%;
+  flex: 1;
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, #fff var(--p), rgba(255,255,255,0.3) var(--p));
+}
+#seek::-webkit-slider-thumb, #seek2::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: 50%;
+  background: #fff;
+}
+#seek::-moz-range-thumb, #seek2::-moz-range-thumb  {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.album {
+  left: 22%;
+  top: 47%;
+  width: 8cqw;
+  height: 8cqw;
+  object-fit: cover;
+  border-radius: 12%;
+}
+
+.song-title {
+  left: 27%;
+  top: 47%;
+  transform: translate(0, -50%);   /* left = where the text starts */
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 4.4cqw;
+  color: #fcf7f7;
+  white-space: nowrap;
+}
+
+.lyrics {
+  left: 50%;
+  top: 59%;
+  width: 66%;               /* narrower, so text stays inside the player */
+  text-align: center;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 3.6cqw;        /* slightly smaller */
+  line-height: 1.3;
+  color: #fff;
+  white-space: normal;      /* allows long lines to wrap */
+  overflow-wrap: break-word;
+  text-wrap: balance;       /* splits long lines evenly into two */
+}
+
+#lyricLine, #lyricLine2 {
+  display: block;
+  transition: opacity 0.25s;
+}
+#lyricLine.fade, #lyricLine2.fade { opacity: 0; }
+
+/* sync tool (only visible in sync mode) */
+.sync-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 200;
+  width: min(92vw, 420px);
+  text-align: center;
+}
+.sync-panel button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.sync-panel textarea {
+  width: 100%;
+  height: 120px;
+  margin-top: 8px;
+}
+
+  @property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .player {
+filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
+}
+
+.player2 .player-body {
+  background: url("player2_bg.png") center / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.player1 {
+  width: min(113vw, calc(110vh * 480 / 790));
+  aspect-ratio: 480 / 790;
+}
+
+button.ctrl.ctrl-close {
+  left: 50%;
+  top: 100%;                 /* just under the player */
+  width: 70cqw;
+  height: 9cqw;
+  border-radius: 4.5cqw;
+  background: rgba(0, 0, 0, 0.315);
+  border: 1px solid rgb(255, 255, 255);
+  color: #fff;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 4cqw;
+  letter-spacing: 0.05em;
+}
+
+#curTime,
+#durTime,
+#curTime2,
+#durTime2 { display: none; }
+
+.player .lyrics.lyrics {
+  left: 28.8% !important;
+  top: 60% !important;
+  width: 33% !important;
+  max-height: 14%;
+  overflow: hidden;
+  font-size: 3.2cqw;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.nextbtn {
+  position: fixed;
+  left: 305px;          /* bigger = moves right */
+  bottom: 5px;        /* bigger = moves UP */
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nb-label {
+  position: relative;
+  top: 4px;
+  left: 0px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(30, 28, 30, 0.671);
+  color: #fff;
+  font: 500 15px/1 sans-serif;
+  white-space: nowrap;
+}
+
+.nb-circle {
+  position: relative;
+  top: 0px;
+  left: 0px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(30, 28, 30, 0.671);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nextbtn:active .nb-circle { background: rgba(60, 56, 60, 0.95); }
+
+.nb-turn {
+  display: flex;
+  transform: rotate(var(--rot, 0deg));
+}
+
+/* ===== PLAYER 2 ONLY ===== */
+.player2 .player-photo { left: 16%; top: 8%; width: 68%; height: 35.5%; }
+
+.player2 .album       { left: 22%; top: 47%; }
+.player2 .song-title  { left: 27%; top: 47%; }
+
+.player2 .ctrl-prev   { left: 31.5%;   top: 53%; }
+.player2 .ctrl-play   { left: 50%; top: 53%; }
+.player2 .ctrl-next   { left: 66%;   top: 53%; }
+
+.player2 .timeline    { left: 50%; top: 58%; width: 42%; }
+
+.player.player2 .lyrics.lyrics {
+  left: 47% !important;
+  top: 70% !important;
+  width: 50% !important;
+}
+
+.player2 button.ctrl.ctrl-close { left: 50%; top: 100%; }
+
+/* ===== PLAYER 2 BUTTON SIZES ===== */
+.player2 .ctrl-prev,
+.player2 .ctrl-next {
+  width: 6cqw;      /* was 4cqw, bigger number = bigger icon */
+  height: 6cqw;
+}
+
+.player2 .ctrl-play {
+  width: 11cqw;     /* was 8cqw */
+  height: 11cqw;
+}
+
+.player.player2 .lyrics.lyrics {
+  color: #000000 !important;                       /* change this colour */
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);       /* dark outline so it stays readable */
+}
+
+.player2 button.ctrl.ctrl-close {
+  color: #1b1b1b !important;
+  background: rgba(26, 23, 23, 0.6) !important;
+  border: 1px solid rgb(255, 255, 255) !important;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 4.6cqw;
+  letter-spacing: 0.05em;
+  opacity: 1;
+}
+
+.player.player2 button.ctrl.ctrl-close {
+  color: #ffffff !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  font-family: "K2D", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 4.6cqw !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+}
+
+.nextbtn.backbtn {
+  left: auto;
+  right: 60px;
+}
+
+.player-photo {
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.35);   /* fills the gaps around the image, change or delete */
+}
+
+.player-photo {
+  object-fit: cover;
+}
+
+.player:not(.player2) .player-photo { object-position: 37% 30% !important; }
+.player2 .player-photo { object-position: 20% 25% !important; }
+
+.frame1 .photo { object-position: 37% 30% !important; }
+.frame2 .photo { object-position: 20% 10% !important; }

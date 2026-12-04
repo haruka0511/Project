@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>page0 — Tap to Open</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=K2D:wght@700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="page0.css" />
+<script src="transition.js"></script>
+</head>
+<body>
+  <link rel="prefetch" href="page1.html">
+  <main class="stage" id="stage">
+    <div class="petals" id="petals" aria-hidden="true"></div>
+
+    <section class="envelope-zone">
+
+      <!-- ONE box that everything is measured against -->
+      <div class="env-box">
+
+        <!-- Closed state -->
+        <div class="envelope-closed" id="envelopeClosed">
+          <img class="env-main" src="envelope_original.png" alt="Closed envelope" draggable="false" />
+          <img class="bow" src="bow.png" alt="" draggable="false" />
+          <span class="tap-ring" aria-hidden="true"></span>
+        </div>
+
+        <!-- Open state -->
+        <div class="envelope" id="envelope" aria-hidden="true">
+  <div class="env-back"></div>
+
+  <div class="env-flap">
+    <div class="flap-face flap-inside"></div>
+    <div class="flap-face flap-front"></div>
+    <img class="bow" src="bow.png" alt="" draggable="false" />
+  </div>
+
+  <div class="letter" id="letter">
+    <div class="mini-sheet" id="miniSheet"></div>
+  </div>
+
+  <div class="env-pocket" id="envPocket"></div>
+</div>
+
+        <!-- Shared layer: blue lines + sticker, same in both states -->
+        <div class="env-deco">
+          <svg class="blue-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="#6D9FBD" stroke-width="2.2" stroke-linecap="butt"
+               vector-effect="non-scaling-stroke">
+              <!-- two left vertical lines -->
+              <path vector-effect="non-scaling-stroke" d="M 9.0 24.5 V 55.5" />
+              <path vector-effect="non-scaling-stroke" d="M 11.0 28.5 V 55.5" />
+              <!-- two right vertical lines -->
+              <path vector-effect="non-scaling-stroke" d="M 89 28.5 V 85" />
+              <path vector-effect="non-scaling-stroke" d="M 91 24.5 V 87.5" />
+              <!-- two bottom horizontal lines -->
+              <path vector-effect="non-scaling-stroke" d="M 28.9 85 H 89.3" />
+              <path vector-effect="non-scaling-stroke" d="M 28.9 87.5 H 91.3" />
+            </g>
+          </svg>
+          <img class="kocho" src="kocho_sticker.png" alt="" draggable="false" />
+        </div>
+             <div class="hint" id="hint">
+          <img class="hint-arrow" src="Arrow.png" alt="" draggable="false" />
+          <div class="hint-bubble">
+            <img src="cat_bubble_text.png" alt="" draggable="false" />
+            <p class="hint-text" id="hintText"></p>
+            <button class="hint-btn" id="hintBtn" type="button">
+              <img src="start_button.png" alt="" draggable="false" />
+              <span class="hint-btn-text" id="hintBtnText"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hint-open" id="hintOpen" aria-hidden="true">
+          <div class="hint-bubble">
+            <img src="cat_bubble_text.png" alt="" draggable="false" />
+            <p class="hint-text"><span class="hint-line" id="hintLineOpen"></span></p>
+          </div>
+        </div>
+
+      </div><!-- end of env-box -->
+
+      <div class="custom-text"></div>
+    </section>
+  <div class="reader" id="reader">
+  <div class="sheet" id="sheet">
+    <div class="sheet-text" id="sheetText"></div>
+    <div class="petal-layer" id="petalLayer"></div>
+  </div>
+
+  <button class="close-link" id="closeBtn" type="button" aria-label="Close letter">
+  CLOSE
+  <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 3 H100" pathLength="1" />
+  </svg>
+</button>
+</div>
+  </main>
+
+  <div class="burst" id="burst" aria-hidden="true"></div>
+  <script src="page0.js"></script>
+    <a class="nextbtn" href="page1.html" aria-label="Next" style="--rot: -90deg;">
+  <span class="nb-label">Next</span>
+  <span class="nb-circle">
+    <span class="nb-turn">
+      <svg class="nb-arrow" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v16M5 13l7 7 7-7"/>
+      </svg>
+    </span>
+  </span>
+</a>
+</body>
+</html>

@@ -1,0 +1,504 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.canvas {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.layer { position: absolute; display: block; }
+
+.bg {
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 0;
+}
+
+/* ---- frames ---- */
+.frame1 { left: 3%;  top: 3.5%; width: 45%; z-index: 1; transform: rotate(-15deg); }
+.frame2 { left: 54%; top: 13%; width: 45%; z-index: 1; transform: rotate(15deg); }
+
+/* ---- stickers ---- */
+.bow     { left: 56%; top: 9%;  width: 16%;   z-index: 3; }
+.bouquet { left: -1%;  top: 24%; width: 24.5%; z-index: 3; transform: rotate(-20deg); }
+.cat1    { left: -2%;  top: 42%;   width: 40%; z-index: 2; }
+.cat2    { left: 60%; top: 84%; width: 39%;   z-index: 2; }
+.cat3    { left: 72%; top: 51%; width: 28%; z-index: 2; }
+
+/* used by the position helper (?edit) */
+.edit-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  height: 110px;
+  z-index: 999;
+  font-size: 12px;
+}
+
+.glow {
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 210, 100, 0.9) 0%,
+    rgba(255, 110, 40, 0.45) 30%,
+    rgba(255, 60, 20, 0) 70%);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.9; }
+  50%      { opacity: 1; }
+}
+
+/* estimated from your design: left/top are the glow's top-left corner */
+.g1 { left: 49%;   top: 50%; }
+.g2 { left: 28%; top: 60.5%; animation-delay: 0.8s; }
+.g3 { left: 52%;   top: 66%; animation-delay: 1.6s; }
+.g4 { left: 30%; top: 80.2%; animation-delay: 2.2s; }
+
+.particles {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.photo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  z-index: 2;              /* above the frames (z-index 1) */
+}
+
+/* position, size and tilt of each photo window (estimated from your design) */
+.photo1 { left: 4.5%;  top: 5.3%;  width: 40%; height: 22%; transform: rotate(-15deg); }
+.photo2 { left: 56.9%; top: 14.7%;   width: 40.5%; height: 23%; transform: rotate(15deg); }
+
+.photo {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* no stretching */
+  object-position: 50% 50%;
+  pointer-events: none;
+}
+.photo.has-image { display: block; }
+
+.hint { font-size: 2rem; color: #888; }
+.photo.has-image ~ .hint { display: none; }
+
+/* ===== PLAYER ===== */
+.player-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column; 
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 100;
+}
+.player-overlay.open { opacity: 1; pointer-events: auto; }
+
+.player {
+  --x: 5px;
+  --y: -10px;
+  position: relative;
+  flex-shrink: 0;                 /* stops the overlay from squeezing it */
+  width: min(127vw, calc(110vh * 540 / 790));
+  aspect-ratio: 540 / 790;
+  container-type: inline-size;
+  transform: translate(var(--x), var(--y)) scale(0.92);
+  transition: transform 0.3s;
+  filter:
+    drop-shadow(1px 0 0 rgba(255, 255, 255, 0.35))
+    drop-shadow(-1px 0 0 rgba(255, 255, 255, 0.35))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
+    drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.35));
+}
+.player-overlay.open .player { transform: translate(var(--x), var(--y)) scale(1); }
+
+.player-body {
+  width: 100%;
+  height: 100%;
+  -webkit-mask: url("player.png") center / 100% 100% no-repeat;
+  mask: url("player.png") center / 100% 100% no-repeat;
+}
+.player1 .player-body {
+  background: linear-gradient(180deg, #e8f4ff 0%, #5aa9e6 18%, #1f5f9a 40%, #9e9176 65%, #000000 100%);
+}
+.player2 .player-body {
+  background: url("perfect_bg.png") center / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.player-photo {
+  position: absolute;
+  left: 17.5%;
+  top: 9.5%;
+  width: 65%;
+  height: 33%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* ---- controls (left/top = centre of each control) ---- */
+.ctrl { position: absolute; transform: translate(-50%, -50%); }
+
+button.ctrl {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+button.ctrl svg { fill: currentColor; }
+
+.ctrl-prev, .ctrl-next { width: 7cqw; height: 7cqw; }
+.ctrl-prev svg, .ctrl-next svg { width: 100%; height: 100%; }
+.ctrl-prev { left: 28%; top: 67%; }
+.ctrl-next { left: 68.5%; top: 67%; }
+
+.ctrl-play {
+  left: 48.5%; top: 67%;
+  width: 16cqw; height: 16cqw;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+}
+.ctrl-play svg { width: 55%; height: 55%; }
+.ctrl-play .icon-pause { display: none; }
+.ctrl-play.playing .icon-play { display: none; }
+.ctrl-play.playing .icon-pause { display: block; }
+
+.timeline {
+  left: 48%; top: 73%;
+  width: 63%;
+  display: flex;
+  align-items: center;
+  gap: 2.5cqw;
+  color: #000000;
+  font-size: 3.4cqw;
+}
+.seek {
+  --p: 0%;
+  flex: 1;
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, #050505 var(--p), rgba(255,255,255,0.3) var(--p));
+}
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3.4cqw; height: 3.4cqw;
+  border-radius: 50%;
+  background: #221d1d;
+}
+.seek::-moz-range-thumb {
+  width: 3.4cqw; height: 3.4cqw;
+  border: none;
+  border-radius: 50%;
+  background: #1a1616;
+}
+
+.album {
+  left: 21%; top: 43%;
+  width: 7cqw; height: 7cqw;
+  object-fit: cover;
+  border-radius: 12%;
+}
+
+.song-title {
+  left: 27%;
+  top: 43%;
+  width: 39%;                 /* the text wraps when it reaches this width */
+  transform: translate(0, -50%);
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 3.5cqw;
+  line-height: 0.9;
+  color: #000000;
+  white-space: normal;        /* allows wrapping */
+  overflow-wrap: break-word;
+}
+
+.lyrics {
+  left: 50%; top: 59%;
+  width: 66%;
+  text-align: center;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 3.6cqw;
+  line-height: 1.3;
+  color: #000000;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.lyric-line { display: block; transition: opacity 0.25s; }
+.lyric-line.fade { opacity: 0; }
+
+/* ===== PLAYER 1: custom artwork ===== */
+.player1 .player-body {
+  background: url("player_line.png") center / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* no outline: the artwork has its own edges */
+.player1 { filter: none; }
+
+/* photo goes in the black rounded window of the artwork */
+.player1 .player-photo {
+  left: 16.5%;
+  top: 7.5%;
+  width: 64%;
+  height: 32%;
+  border-radius: 5cqw;
+}
+
+/* the title and album are already drawn in the artwork */
+.player1 
+
+/* dark controls for the light artwork */
+.player1 .lyrics,
+.player1 .timeline,
+.player1 button.ctrl { color: #000000; }
+
+
+.player1 .seek { background: linear-gradient(to right, #060607 var(--p), rgba(59,42,90,0.25) var(--p)); }
+.player1 .seek::-webkit-slider-thumb { background: #000000; }
+.player1 .seek::-moz-range-thumb { background: #000000; }
+
+.player1 button.ctrl-close {
+  color: #000000;
+  background: rgba(59, 42, 90, 0.1);
+  border-color: rgba(59, 42, 90, 0.3);
+}
+
+/* controls in the empty white band between the title and the characters */
+.player1 .lyrics   { top: 47%; }
+.player1 .ctrl-prev { left:19%; top: 49.3%; width: 6cqw; height: 6cqw; }
+.player1 .ctrl-next { left:45%; top: 49.3%; width: 6cqw; height: 6cqw; }
+.player1 .ctrl-play { top: 49.3%; width: 12cqw; height: 12cqw; left:32% }
+.player1 .timeline { top: 54%; width:30%; left:32% }
+
+/* hide the time digits on player 1 */
+.player1 .cur,
+.player1 .dur { display: none; }
+
+/* cover the album picture and title that are drawn in the artwork */
+.player1 .player-body { position: relative; }
+.player1 .player-body::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  top: 37%;
+  width: 50%;
+  height: 8.5%;
+  background: #fff;
+}
+
+/* lyrics in the blank area to the right of the buttons and timeline */
+.player1 .lyrics {
+  left: 65%;
+  top: 54%;
+  width: 40%;
+  font-size: 3.3cqw;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  max-height: 11%;
+  overflow: hidden;
+}
+
+.player1 .player-photo {
+  object-fit: cover;
+  background: none;
+}
+
+.player1 {
+  aspect-ratio: 540 / 820;
+}
+
+button.ctrl.ctrl-close {
+  left: 48.5%;
+  top: 96.5%;                 /* just under the player */
+  width: 70cqw;
+  height: 8cqw;
+  border-radius: 4.5cqw;
+  background: rgba(223, 219, 219, 0.151);
+  border: 1px solid rgba(230, 224, 224, 0.897);
+  color: #fff;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 4cqw;
+  letter-spacing: 0.05em;
+}
+
+/* ===== PLAYER 2 ONLY ===== */
+.player2 .player-photo { left: 17%; top: 8.5%; width: 64%; height: 33.5%; }
+
+.player2 .album       { left: 21%; top: 45%; }
+.player2 .song-title  { left: 27%; top: 45%; }
+
+.player2 .ctrl-prev   { left: 20%;   top: 50%; width: 12%; height: 4% }
+.player2 .ctrl-play   { left: 32%; top: 50%; width: 12%; height: 12%; }
+.player2 .ctrl-next   { left: 44%;   top: 50%; width: 12%; height: 4%; }
+
+.player2 .timeline    { left: 32%; top: 54.5%; width: 30%; }
+
+.player.player2 .lyrics.lyrics {
+  left: 32% !important;
+  top: -10% !important;
+  width: 33% !important;
+}
+
+.player2 button.ctrl.ctrl-close { left: 48.5%; top: 97%; }
+
+.player2 button.ctrl-prev,
+.player2 button.ctrl-next {
+  color: #0c0c0c;        /* change this colour */
+}
+
+.player2 .ctrl-play {
+  color: #000000;        /* play / pause icon */
+}
+
+.player2 #seek2 {
+  background: linear-gradient(to right, #000000 var(--p), rgba(0, 0, 0, 0.3) var(--p));
+}
+.player2 #seek2::-webkit-slider-thumb { background: #000000; }
+.player2 #seek2::-moz-range-thumb     { background: #030303; }
+
+.player2 button.ctrl.ctrl-close {
+  background: rgba(15, 12, 13, 0.541);
+  border: 1px solid #f0f0f0;
+  color: #221b1e;
+}
+
+.player.player2 .timeline input#seek2 {
+  background: linear-gradient(to right, #000000 var(--p), rgba(255,255,255,0.3) var(--p)) !important;
+}
+.player.player2 .timeline input#seek2::-webkit-slider-thumb {
+  background: #000000 !important;
+}
+.player.player2 .timeline input#seek2::-moz-range-thumb {
+  background: #000000 !important;
+}
+
+.timeline span,
+.timeline > :not(input) {
+  display: none !important;
+}
+
+button.ctrl.ctrl-close {
+  background: rgba(3, 3, 3, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #0c0808 !important;
+  font-family: "K2D", sans-serif;
+  font-weight: 500;
+  font-size: 4.6cqw;
+  letter-spacing: 0.05em;
+  border-radius: 4.5cqw;
+}
+
+body:has(.player-overlay.open) a[href="page4.html"] {
+  opacity: 0;
+  pointer-events: none;
+}
+button.ctrl.ctrl-close {
+  color: #c7c6c6 !important;
+  font-size: 4.6cqw !important;
+  text-indent: 0 !important;
+  opacity: 1 !important;
+}
+button.ctrl.ctrl-close svg {
+  display: block;
+  width: 5cqw;
+  height: 5cqw;
+  fill: none !important;
+  stroke: #1b1b1b !important;
+  stroke-width: 2;
+}
+
+.nextbtn {
+  position: fixed;
+  right: 15px;
+  bottom: 6px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.3s ease;
+}
+.nextbtn.backbtn { right: auto; left: 5px; }
+
+.nb-label {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(30, 28, 30, 0.623);
+  color: #fff;
+  font: 500 15px/1 sans-serif;
+  white-space: nowrap;
+}
+.nb-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(30, 28, 30, 0.575);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nextbtn:active .nb-circle { background: rgba(60, 56, 60, 0.95); }
+.nb-turn { display: flex; transform: rotate(var(--rot, 0deg)); }
+
+/* hide both while a player is open */
+body:has(.player-overlay.open) .nextbtn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo1 .photo,
+.photo2 .photo,
+.photo-slot .photo {
+  object-position: 50% 50% !important;
+}
+
+.photo2 .photo { object-position: 50% 10% !important; }
+.player2 .player-photo { object-position: 50% 25% !important; }

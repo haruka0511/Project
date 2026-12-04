@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=K2D:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="page2.css">
+  <script src="transition.js"></script>
+</head>
+<body>
+  <div class="canvas">
+    <img class="layer bg" src="page_2 background.png" alt="">
+
+    <img class="layer frame1" src="Frame1.png" alt="">
+    <img class="layer frame2" src="Frame2.png" alt="">
+
+    <label class="layer photo1 photo-slot">
+  <img class="photo has-image" src="p2_photo1.png" alt="">
+  <span class="hint">+</span>
+  <input type="file" accept="image/*" hidden>
+</label>
+
+<label class="layer photo2 photo-slot">
+  <img class="photo has-image" src="p2_photo2.jpg" alt="">
+  <span class="hint">+</span>
+  <input type="file" accept="image/*" hidden>
+</label>
+
+    <div class="layer g1 glow"></div>
+    <div class="layer g2 glow"></div>
+    <div class="layer g3 glow"></div>
+    <div class="layer g4 glow"></div>
+
+    <img class="layer bow" src="Bow Sticker.png" alt="">
+    <img class="layer bouquet" src="Lily bouquet sticker.png" alt="">
+    <img class="layer cat1" src="cat_sticker1.png" alt="">
+    <img class="layer cat2" src="cat_sticker2.png" alt="">
+    <img class="layer cat3" src="cat_sticker3.png" alt="">
+
+    <canvas id="particles" class="particles"></canvas>
+  </div>
+
+  <!-- PLAYER 1 (blue) -->
+<div class="player-overlay" id="playerOverlay1">
+  <div class="player player1">
+    <div class="player-body"></div>
+    <img class="player-photo" alt="">
+
+    <button class="ctrl ctrl-prev" aria-label="Back 10 seconds">
+      <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+    </button>
+    <button class="ctrl ctrl-play" aria-label="Play or pause">
+      <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button class="ctrl ctrl-next" aria-label="Forward 10 seconds">
+      <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+    </button>
+
+    <div class="ctrl timeline">
+      <span class="cur">0:00</span>
+      <input class="seek" type="range" min="0" max="100" value="0" step="0.1">
+      <span class="dur">0:00</span>
+    </div>
+
+    <audio src="Line without a hook.mp3" preload="metadata"></audio>
+
+   <button class="ctrl ctrl-close" aria-label="Close">Close</button>
+
+    <img class="ctrl album" src="Line without hook_album.png" alt="">
+    <div class="ctrl song-title">Line Without a Hook - Ricky Montgomery</div>
+    <div class="ctrl lyrics"><span class="lyric-line"></span></div>
+  </div>
+</div>
+
+<!-- PLAYER 2 (green) -->
+<div class="player-overlay" id="playerOverlay2">
+  <div class="player player2">
+    <div class="player-body"></div>
+    <img class="player-photo" alt="">
+
+    <button class="ctrl ctrl-prev" aria-label="Back 10 seconds">
+      <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+    </button>
+    <button class="ctrl ctrl-play" aria-label="Play or pause">
+      <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button class="ctrl ctrl-next" aria-label="Forward 10 seconds">
+      <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+    </button>
+
+    <div class="ctrl timeline">
+      <span class="cur">0:00</span>
+      <input class="seek" type="range" min="0" max="100" value="0" step="0.1">
+      <span class="dur">0:00</span>
+    </div>
+
+    <audio src="Perfect.mp3" preload="metadata"></audio>
+
+    <button class="ctrl ctrl-close" id="closeBtn2" aria-label="Close">Close</button>
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <img class="ctrl album" src="Perfect.png" alt="">
+    <div class="ctrl song-title">Perfect - Ed Sheeran</div>
+    <div class="ctrl lyrics"><span class="lyric-line"></span></div>
+  </div>
+</div>
+
+  <script src="page2.js"></script>
+  <a class="nextbtn" href="page4.html" data-dir="left" aria-label="Next" style="--rot: -90deg;">
+  <span class="nb-label">Next</span>
+  <span class="nb-circle">
+    <span class="nb-turn">
+      <svg class="nb-arrow" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v16M5 13l7 7 7-7"/>
+      </svg>
+    </span>
+  </span>
+</a>
+
+<a class="nextbtn backbtn" href="page1.html" data-dir="down" aria-label="Back" style="--rot: 180deg;">
+  <span class="nb-label">Back</span>
+  <span class="nb-circle">
+    <span class="nb-turn">
+      <svg class="nb-arrow" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v16M5 13l7 7 7-7"/>
+      </svg>
+    </span>
+  </span>
+</a>
+</body>
+</html>
