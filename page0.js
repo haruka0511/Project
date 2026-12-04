@@ -147,9 +147,9 @@ document.getElementById("closeBtn").addEventListener("click", (e) => {
 });
 
 // ---- cat bubble hint ----
-const HINT_FIRST  = "";
-const HINT_SECOND = "";
-const HINT_THIRD  = "";
+const HINT_FIRST  = "Hii Kochoo 💕\n you here finally ";
+const HINT_SECOND = "Nice, i got\nyou smthg >.<";
+const HINT_THIRD  = "Press that bow \n🤌";
 
 const WAIT_BETWEEN = 600;       // ms to wait before the last text
 
@@ -283,7 +283,7 @@ function drawPixelText(el, text) {
 drawPixelText(document.getElementById("hintBtnText"), BUTTON_TEXT);
 
 // ---- cat bubble that appears when the envelope is open ----
-const OPEN_HINT = "hmmm";            // change the text here anytime
+const OPEN_HINT = "Pick the letter \n😣💖";            // change the text here anytime
 
 const openBubble = document.querySelector("#hintOpen .hint-bubble");
 const openLine = document.getElementById("hintLineOpen");
