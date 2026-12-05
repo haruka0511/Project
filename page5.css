@@ -30,7 +30,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
 
 /* ---------- pages (put your designs here) ---------- */
 
-.page {
+.page, .lf-front {
   background: url("page_right.png") center / 100% 100% no-repeat, #000;
 }
 
@@ -248,3 +248,69 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
   opacity: 1;
   transition: opacity 0.4s ease 0.7s;   /* appears after the cover has swung over */
 }
+
+.lf-front { border-radius: 0 10px 10px 0; }
+.lf-back {
+  transform: rotateY(180deg);
+  background: #fff;                 /* same white as your left page */
+  border-radius: 10px 0 0 10px;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(.5, .1, .3, 1);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.leaf.turned { transform: rotateY(-180deg); }
+
+.lf-front { border-radius: 0 10px 10px 0; }
+.lf-back {
+  transform: rotateY(180deg);
+  background: #fff;
+  border-radius: 10px 0 0 10px;
+}
+
+/* closed: only the cover shows */
+.leaf {
+  visibility: visible;
+  transition: transform 1s cubic-bezier(.5, .1, .3, 1), visibility 0s 0s;
+}
+.page { visibility: visible; transition: visibility 0s 0s; }
+
+.book:not(.open) .leaf {
+  visibility: hidden;
+  transition: transform 1s cubic-bezier(.5, .1, .3, 1), visibility 0s 1.1s;
+}
+.book:not(.open) .page {
+  visibility: hidden;
+  transition: visibility 0s 1.1s;
+}
+
+/* cover on top while closed, under the pages once open */
+.cover { z-index: 100; transition: transform 1.1s cubic-bezier(.5,.1,.3,1), z-index 0s 0.55s; }
+.book:not(.open) .cover { transition: transform 1.1s cubic-bezier(.5,.1,.3,1), z-index 0s 0s; }
+.book.open .cover { z-index: 0; }
+
+.page-text { pointer-events: none; }
+
+.spine-coil {
+  z-index: 60 !important;
+}
+
+.page-text p.pgnum {
+  position: absolute !important;
+  left: 60% !important;
+  top: 6.5% !important;
+  transform: none !important;
+  font-size: 13px !important;
+  letter-spacing: 1px;
+  opacity: 1 !important;
+  color: #0e0d0d;
+  white-space: nowrap;
+}
+
+.spiral { z-index: 150 !important; }

@@ -353,3 +353,4 @@ document.getElementById("pageArrow").addEventListener("click", function (e) {
 new MutationObserver(function () {
   if (!stage.classList.contains("read")) sheet.classList.remove("p2");
 }).observe(stage, { attributes: true, attributeFilter: ["class"] });
+

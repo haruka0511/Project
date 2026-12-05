@@ -6,7 +6,7 @@
     page1: "Try to click your pretty face...",
     page2: "Here also you can tap-tap your face....",
     page3: "Write the info for page 3 here.",
-    page4: "• You can explore a cd player which plays music, choose your fav one from these and explore other things\n• You can click your picture through camera by clicking its button\n• Some images are tappable...\n• Can go into heaven also, enter and see how heaven looks like",
+    page4: "• You can explore a cd player which plays music, choose your fav one from these and explore other things\n• You can click your picture through camera by clicking its button can also pick them by clicking on them\n• Some images are tappable...\n• Can go into heaven also, enter and see how heaven looks like",
     page5: "Write the info for page 5 here."
   };
 

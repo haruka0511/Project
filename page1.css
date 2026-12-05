@@ -470,3 +470,17 @@ button.ctrl.ctrl-close {
 
 .frame1 .photo { object-position: 37% 30% !important; }
 .frame2 .photo { object-position: 20% 10% !important; }
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, button, a, label {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button:focus, a:focus, input:focus {
+  outline: none;
+}
